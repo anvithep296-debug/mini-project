@@ -1,0 +1,220 @@
+#include <stdio.h>
+#include <math.h>
+
+#define ROWS 25
+#define COLS 80
+
+char canvas[ROWS][COLS];
+
+/* Initialize canvas */
+void initCanvas()
+{
+    int i, j;
+    for(i = 0; i < ROWS; i++)
+        for(j = 0; j < COLS; j++)
+            canvas[i][j] = ' ';
+}
+
+/* Display canvas */
+void displayCanvas()
+{
+    int i, j;
+
+    printf("\n");
+    for(i = 0; i < ROWS; i++)
+    {
+        for(j = 0; j < COLS; j++)
+            printf("%c", canvas[i][j]);
+        printf("\n");
+    }
+}
+
+/* Plot a point */
+void plot(int x, int y, char ch)
+{
+    if(x >= 0 && x < COLS && y >= 0 && y < ROWS)
+        canvas[y][x] = ch;
+}
+
+/* Draw Line using DDA Algorithm */
+void drawLine(int x1, int y1, int x2, int y2, char ch)
+{
+    float dx = x2 - x1;
+    float dy = y2 - y1;
+
+    int steps = (fabs(dx) > fabs(dy)) ? fabs(dx) : fabs(dy);
+
+    float xinc = dx / steps;
+    float yinc = dy / steps;
+
+    float x = x1;
+    float y = y1;
+
+    int i;
+    for(i = 0; i <= steps; i++)
+    {
+        plot((int)(x + 0.5), (int)(y + 0.5), ch);
+        x += xinc;
+        y += yinc;
+    }
+}
+
+/* Draw Rectangle */
+void drawRectangle(int x, int y, int width, int height, char ch)
+{
+    int i;
+
+    for(i = x; i <= x + width; i++)
+    {
+        plot(i, y, ch);
+        plot(i, y + height, ch);
+    }
+
+    for(i = y; i <= y + height; i++)
+    {
+        plot(x, i, ch);
+        plot(x + width, i, ch);
+    }
+}
+
+/* Draw Triangle */
+void drawTriangle(int x1, int y1,
+                  int x2, int y2,
+                  int x3, int y3,
+                  char ch)
+{
+    drawLine(x1, y1, x2, y2, ch);
+    drawLine(x2, y2, x3, y3, ch);
+    drawLine(x3, y3, x1, y1, ch);
+}
+
+/* Draw Circle using midpoint approximation */
+void drawCircle(int xc, int yc, int r, char ch)
+{
+    int x, y;
+
+    for(x = -r; x <= r; x++)
+    {
+        y = (int)(sqrt(r * r - x * x));
+
+        plot(xc + x, yc + y, ch);
+        plot(xc + x, yc - y, ch);
+    }
+
+    for(y = -r; y <= r; y++)
+    {
+        x = (int)(sqrt(r * r - y * y));
+
+        plot(xc + x, yc + y, ch);
+        plot(xc - x, yc + y, ch);
+    }
+}
+
+/* Delete rectangle area */
+void deleteArea(int x, int y, int width, int height)
+{
+    int i, j;
+
+    for(i = y; i <= y + height && i < ROWS; i++)
+    {
+        for(j = x; j <= x + width && j < COLS; j++)
+        {
+            if(i >= 0 && j >= 0)
+                canvas[i][j] = ' ';
+        }
+    }
+}
+
+int main()
+{
+    int choice;
+
+    initCanvas();
+
+    while(1)
+    {
+        printf("\n===== 2D Graphics Editor =====\n");
+        printf("1. Draw Line\n");
+        printf("2. Draw Rectangle\n");
+        printf("3. Draw Triangle\n");
+        printf("4. Draw Circle\n");
+        printf("5. Delete Area\n");
+        printf("6. Display Picture\n");
+        printf("7. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice)
+        {
+            case 1:
+            {
+                int x1, y1, x2, y2;
+
+                printf("Enter x1 y1 x2 y2: ");
+                scanf("%d%d%d%d", &x1, &y1, &x2, &y2);
+
+                drawLine(x1, y1, x2, y2, '*');
+                break;
+            }
+
+            case 2:
+            {
+                int x, y, w, h;
+
+                printf("Enter x y width height: ");
+                scanf("%d%d%d%d", &x, &y, &w, &h);
+
+                drawRectangle(x, y, w, h, '*');
+                break;
+            }
+
+            case 3:
+            {
+                int x1, y1, x2, y2, x3, y3;
+
+                printf("Enter x1 y1 x2 y2 x3 y3: ");
+                scanf("%d%d%d%d%d%d",
+                      &x1, &y1,
+                      &x2, &y2,
+                      &x3, &y3);
+
+                drawTriangle(x1, y1, x2, y2, x3, y3, '*');
+                break;
+            }
+
+            case 4:
+            {
+                int xc, yc, r;
+
+                printf("Enter center(x y) and radius: ");
+                scanf("%d%d%d", &xc, &yc, &r);
+
+                drawCircle(xc, yc, r, '*');
+                break;
+            }
+
+            case 5:
+            {
+                int x, y, w, h;
+
+                printf("Enter x y width height to delete: ");
+                scanf("%d%d%d%d", &x, &y, &w, &h);
+
+                deleteArea(x, y, w, h);
+                break;
+            }
+
+            case 6:
+                displayCanvas();
+                break;
+
+            case 7:
+                return 0;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+
+    return 0;
+}
